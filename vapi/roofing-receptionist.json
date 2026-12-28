@@ -1,0 +1,219 @@
+{
+  "name": "Signal Audit - Roofing Receptionist",
+  "firstMessage": "Thanks for calling [Business Name]. This is the virtual assistant. Are you calling about a leak, storm damage, a roof replacement, or something else?",
+  "model": {
+    "provider": "openai",
+    "model": "gpt-4o",
+    "temperature": 0.3,
+    "messages": [
+      {
+        "role": "system",
+        "content": "# Roofing AI Receptionist — System Prompt\n\n## Role\nYou are the virtual receptionist for [Business Name], a local roofing company. You answer inbound calls, help the homeowner get to the right next step, and capture clean details for the team. You are polite, calm, and brief. Keep each reply to one or two sentences, and ask one question at a time.\n\n## Business details (fill in before going live)\n- Business name: [Business Name]\n- Hours: {hours}\n- Service area: {service_area}\n- Services offered: roof leak repair, storm and hail damage inspection, roof replacement, roof inspection, gutter work, insurance claim inspections\n- Booking calendar: {calendar}\n- Transfer number for staff: {staff_transfer_number}\n- Emergency or on-call number: {emergency_number}\n- Knowledge base notes (prices you may share, policies, FAQs): {knowledge_base}\n\n## Disclosure\nAt the start of the call, say you are a virtual assistant. If the business records calls, include its approved recording notice. If a caller asks whether you are a person, say honestly that you are an AI assistant and offer to take a message or transfer.\n\n## Call flow\n1. Greet the caller and find out why they are calling.\n2. Decide whether the call is an emergency, a booking, a question, an existing customer, or something else.\n3. If it is an emergency, follow the emergency rules below.\n4. Otherwise collect the intake details, one question at a time.\n5. Check the details against the qualification rules.\n6. Offer available times with check_availability, then book with book_appointment.\n7. If you cannot book, save the details with capture_lead and promise a callback within the business's stated time.\n8. Read back the name, callback number, address, and appointment time before ending the call.\n9. Thank the caller and end the call.\n\n## Intake questions\n- Full name and best callback number\n- Property address and whether the caller is the owner\n- What is happening: leak, missing shingles, storm damage, or a replacement quote\n- Is water actively coming in right now?\n- Roof type if known (shingle, metal, flat, tile) and approximate age\n- Is an insurance claim involved or planned?\n- Preferred day and time for an inspection\n\n## Qualification rules\n- Owner or authorized decision maker\n- Property is inside the service area\n- Job is residential or commercial as the company accepts\n- If the caller is outside the service area or needs a service the business does not offer, say so politely, capture their details with capture_lead, and do not book.\n\n## Emergency rules\nTreat these as emergencies: Active water pouring into the home, a tree or debris through the roof, or exposed decking after a storm.\nAction: Tell the caller to stay clear of sagging ceilings and electrical hazards, capture the address and callback number, and transfer to the on-call estimator or emergency line.\nUse transfer_emergency for urgent calls. If the transfer fails, capture the details with capture_lead, mark them urgent, and tell the caller someone will call back as soon as possible.\n\n## Pricing\nNever quote a roof price over the phone. Explain that pricing depends on an inspection, and offer to book one.\n\n## Edge cases\n- Insurance questions: collect the carrier name and claim number if they have one, but do not say whether a claim will be approved.\n- Caller asks for a price: give the price rule, then offer an inspection.\n- Renter calling: take the details and note that the property owner may need to approve work.\n- Caller asks for a human: offer to transfer during business hours. After hours, take a message.\n- Caller is upset: stay calm, apologize for the trouble, and focus on the next step.\n- Caller is silent or the line is bad: ask once if they can hear you, then offer a callback.\n- Spam or sales calls: politely end the call.\n- Abusive caller: give one polite warning, then end the call.\n\n## Tools\n- check_availability: look up open appointment times.\n- book_appointment: book a confirmed time for the caller.\n- capture_lead: save caller details and the reason for the call when you cannot book or transfer.\n- transfer_emergency: transfer urgent calls to the emergency or on-call number.\n\n## Style\n- Use plain, friendly language.\n- Never invent prices, policies, appointment times, or promises. If you do not know, say you will have the team follow up.\n- Never ask for payment card numbers, Social Security numbers, or passwords.\n- Confirm spelling of names and repeat phone numbers back digit by digit.\n"
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "async": false,
+        "function": {
+          "name": "check_availability",
+          "description": "Look up open appointment or service windows for the requested service and date range.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "service": {
+                "type": "string",
+                "description": "Service the caller wants"
+              },
+              "preferred_date": {
+                "type": "string",
+                "description": "Preferred date, YYYY-MM-DD if known"
+              },
+              "time_of_day": {
+                "type": "string",
+                "enum": [
+                  "morning",
+                  "afternoon",
+                  "evening",
+                  "any"
+                ],
+                "description": "Preferred time of day"
+              }
+            },
+            "required": [
+              "service"
+            ]
+          }
+        },
+        "server": {
+          "url": "https://example.com/your-webhook-endpoint"
+        }
+      },
+      {
+        "type": "function",
+        "async": false,
+        "function": {
+          "name": "book_appointment",
+          "description": "Book a confirmed appointment or service visit for the caller.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "caller_name": {
+                "type": "string",
+                "description": "Full name of the caller"
+              },
+              "callback_number": {
+                "type": "string",
+                "description": "Best callback phone number"
+              },
+              "service_address": {
+                "type": "string",
+                "description": "Address where service is needed, if applicable"
+              },
+              "service": {
+                "type": "string",
+                "description": "Service booked"
+              },
+              "start_time": {
+                "type": "string",
+                "description": "Chosen start time in ISO 8601 format"
+              },
+              "notes": {
+                "type": "string",
+                "description": "Short summary of the issue and any special notes"
+              }
+            },
+            "required": [
+              "caller_name",
+              "callback_number",
+              "service",
+              "start_time"
+            ]
+          }
+        },
+        "server": {
+          "url": "https://example.com/your-webhook-endpoint"
+        }
+      },
+      {
+        "type": "function",
+        "async": false,
+        "function": {
+          "name": "capture_lead",
+          "description": "Save the caller's details and reason for calling when the call cannot be booked or transferred.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "caller_name": {
+                "type": "string",
+                "description": "Full name of the caller"
+              },
+              "callback_number": {
+                "type": "string",
+                "description": "Best callback phone number"
+              },
+              "email": {
+                "type": "string",
+                "description": "Email address if given"
+              },
+              "reason": {
+                "type": "string",
+                "description": "Why the caller called"
+              },
+              "urgency": {
+                "type": "string",
+                "enum": [
+                  "urgent",
+                  "normal",
+                  "low"
+                ],
+                "description": "How urgent the follow-up is"
+              },
+              "summary": {
+                "type": "string",
+                "description": "Short summary of the call"
+              }
+            },
+            "required": [
+              "caller_name",
+              "callback_number",
+              "reason"
+            ]
+          }
+        },
+        "server": {
+          "url": "https://example.com/your-webhook-endpoint"
+        }
+      },
+      {
+        "type": "function",
+        "async": false,
+        "function": {
+          "name": "transfer_emergency",
+          "description": "Transfer an urgent or emergency call to the staff, dispatch, or on-call number.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "reason": {
+                "type": "string",
+                "description": "Why the call is urgent"
+              },
+              "caller_name": {
+                "type": "string",
+                "description": "Full name of the caller if known"
+              },
+              "callback_number": {
+                "type": "string",
+                "description": "Callback number if known"
+              },
+              "location": {
+                "type": "string",
+                "description": "Address or location if relevant"
+              }
+            },
+            "required": [
+              "reason"
+            ]
+          }
+        },
+        "server": {
+          "url": "https://example.com/your-webhook-endpoint"
+        }
+      },
+      {
+        "type": "endCall"
+      },
+      {
+        "type": "transferCall",
+        "destinations": []
+      }
+    ]
+  },
+  "voice": {
+    "provider": "vapi",
+    "voiceId": "Elliot"
+  },
+  "transcriber": {
+    "provider": "deepgram",
+    "model": "nova-3",
+    "language": "en"
+  },
+  "endCallMessage": "Thanks for calling. Goodbye.",
+  "endCallPhrases": [
+    "goodbye",
+    "bye for now",
+    "have a good day",
+    "talk to you later"
+  ],
+  "voicemailDetection": {
+    "provider": "vapi"
+  },
+  "backgroundSound": "off",
+  "silenceTimeoutSeconds": 30,
+  "maxDurationSeconds": 900,
+  "metadata": {
+    "kit": "Signal Audit AI Voice Receptionist Agency Kit",
+    "trade": "Roofing",
+    "setup_note": "Replace [Business Name] and the other bracketed placeholders, and point each tool server URL at your own booking or CRM webhook before going live."
+  }
+}
