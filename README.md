@@ -2,7 +2,7 @@
 
 Free, ready-to-edit **Vapi receptionist template** and **Retell AI agency template** for a roofing company, from Signal Audit. Use them as a starting point for an AI phone receptionist that answers calls, collects job details, books inspections, and transfers emergencies.
 
-Live tool: [Missed-Call Revenue Loss & AI Receptionist ROI Calculator](https://signal-audit-missed-call-calculator.vercel.app/)
+Live tool: [Missed-Call Revenue Loss & AI Receptionist ROI Calculator](https://signalaudittools.com/missed-call-calculator)
 
 ## What's in this repo
 
@@ -26,7 +26,9 @@ The free starter and the full kit are on the Signal Audit storefronts:
 
 - **$0 Free Starter** (Offline Missed-Call ROI Calculator + Roofing Vapi/Retell JSON): [Get Free on Whop](https://whop.com/signal-audit/free-missed-call-roi-calculator-roofing-ai-receptionist-starter) · [Get Free on Gumroad](https://signalaudit.gumroad.com/l/ujecv)
 - **$29 Full Agency Kit** (All 10 high-ticket trades — roofing, dental, HVAC, plumbing, med spa, towing, auto repair, chiropractic, pest control, legal intake — plus objection trees, 15-min Zoom demo script, pricing/proposal/SOW templates & onboarding checklist): [Get on Whop ($29)](https://whop.com/signal-audit/ai-voice-receptionist-agency-kit-10-trades-vapi-retell) · [Get on Gumroad ($29)](https://signalaudit.gumroad.com/l/uggyii)
-- Free online calculator: https://signal-audit-missed-call-calculator.vercel.app/
+- Free online calculator: https://signalaudittools.com/missed-call-calculator
+
+More tools from Signal Audit: [Signal Audit Tools](https://signalaudittools.com/)
 
 ## Keywords
 
